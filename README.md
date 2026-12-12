@@ -144,8 +144,8 @@ so re-runs give close but not identical numbers.
 
 ## Model weights
 
-Checkpoints are larger than GitHub's 100 MB file limit and are not stored in the repository.
-The weights of the final model (Exp 04) are available from the corresponding author.
+The trained model weights were not retained and are not available. The code, configuration
+(`fsl/config.py`) and training logs (`experiments/`) document how each reported model was trained.
 
 ## Citation
 

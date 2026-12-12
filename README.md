@@ -146,3 +146,11 @@ so re-runs give close but not identical numbers.
 
 Checkpoints are larger than GitHub's 100 MB file limit and are not stored in the repository.
 The weights of the final model (Exp 04) are available from the corresponding author.
+
+## Citation
+
+If you use this code, please cite:
+
+> Darji, A., Goel, P., Garg, D., Bade-Gite, S., and Pradhan, B. SwinMamba-Proto: A Swin Transformer–Mamba
+> Framework with Prototype-Based Metric Learning for Building Damage Classification from Bi-Temporal
+> Satellite Imagery. *Manuscript under review.*

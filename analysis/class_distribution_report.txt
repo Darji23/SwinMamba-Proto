@@ -1,0 +1,13 @@
+==================================================
+         xBD CLASS DISTRIBUTION REPORT
+==================================================
+ Damage Class  Count Percentage
+    no-damage 313033     73.59%
+ minor-damage  36860      8.67%
+    destroyed  31560      7.42%
+ major-damage  29904      7.03%
+un-classified  14011      3.29%
+==================================================
+Total Buildings Analyzed: 425368
+Generated On: 2026-03-05 16:43:51.095100
+==================================================

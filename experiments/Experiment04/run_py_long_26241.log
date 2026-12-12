@@ -1,0 +1,61 @@
+Running sanity check on one batch...
+pre batch shape: torch.Size([64, 3, 256, 256])
+post batch shape: torch.Size([64, 3, 256, 256])
+labels shape: torch.Size([64])
+sample ids: ['mexico-earthquake_00000135_id306223', 'joplin-tornado_00000033_id7924', 'moore-tornado_00000204_id204265', 'mexico-earthquake_00000144_id153032', 'hurricane-harvey_00000231_id149470', 'portugal-wildfire_00001129_id291345', 'hurricane-michael_00000043_id399824', 'socal-fire_00000753_id130052']
+sample 0: label=0, pre min/max -1.998/1.855
+sample 1: label=1, pre min/max -2.015/1.891
+sample 2: label=0, pre min/max -2.118/1.501
+Train class counts: {0: 219122, 1: 25802, 2: 20933, 3: 22092}
+
+Class weights (inverse-freq, normalized):
+  no-damage       (label 0): 0.1339
+  minor-damage    (label 1): 1.1369
+  major-damage    (label 2): 1.4014
+  destroyed       (label 3): 1.3278
+
+✅ class_weights saved to: ./models/class_weights.npy
+✅ DataLoaders ready  |  train=287949  val=61704  test=61704
+✅ FocalLoss ready    | gamma=2.0, alpha=inverse-frequency weights
+✅ WeightedCE ready   | weights = ['0.1339', '1.1369', '1.4014', '1.3278']
+✅ optimise_thresholds() ready
+✅ predict_with_thresholds() ready
+
+Phase 03 complete — all imbalance countermeasures are active.
+✅ prototypical_loss() ready
+   Formula: L_proto = CrossEntropy(-||q - prototype_c||²)
+
+✅ SupConLoss ready
+   temperature=0.07 | formula: L_supcon pulls same-class, pushes different-class
+
+✅ Combined: L_total = L_proto + 0.1 × L_SupCon
+EpisodicDataset ready | n_way=4 k_shot=15 n_query=10
+  Class 0 (no-damage      ): 219122 original → 219122 pool
+  Class 1 (minor-damage   ): 25802 original → 206416 pool
+  Class 2 (major-damage   ): 20933 original → 209330 pool
+  Class 3 (destroyed      ): 22092 original → 220920 pool
+
+✅ episodic_loader ready | 200 episodes/epoch
+   Per episode: 60 support + 40 query samples
+Device: cuda
+Trying timm.create_model('swin_base_patch4_window7_224', pretrained=False, img_size=256) + local checkpoint ...
+Loading local checkpoint: /home/019113471/.cache/huggingface/hub/models--timm--swin_base_patch4_window7_224.ms_in1k/snapshots/main/pytorch_model.bin
+  Key remap: 364 ckpt keys → 325 matched, 0 still missing
+  Loaded local weights — missing: 0, unexpected: 39
+  ✅ All keys loaded — fully pretrained Swin-Base backbone
+Status: created_with_local_checkpoint
+Model is ready on device.
+✅ Swin-Mamba model ready. Backbone out channels: 1024
+✅ SwinMambaFSL ready
+   forward_embed() output: (4, 256)   (256-d spatial embedding)
+   forward()       output: (4, 4)   (4-class logits)
+✅ train_one_episode() defined
+✅ build_prototypes() defined
+✅ validate_proto() defined
+✅ plot_cm() defined
+
+========================================================================
+  STAGE 1 — SKIPPED (loading existing checkpoint)
+========================================================================
+  Checkpoint : ./models/p3_swinmamba_run4_best_20260315_204706.pth
+  Best F1    : 0.7209

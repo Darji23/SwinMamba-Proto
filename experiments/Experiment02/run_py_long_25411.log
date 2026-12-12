@@ -1,0 +1,1264 @@
+Running sanity check on one batch...
+pre batch shape: torch.Size([64, 3, 256, 256])
+post batch shape: torch.Size([64, 3, 256, 256])
+labels shape: torch.Size([64])
+sample ids: ['moore-tornado_00000006_id267065', 'midwest-flooding_00000071_id244802', 'hurricane-michael_00000511_id297156', 'palu-tsunami_00000017_id6125', 'mexico-earthquake_00000046_id141618', 'moore-tornado_00000150_id320206', 'socal-fire_00001188_id129290', 'hurricane-harvey_00000223_id267496']
+sample 0: label=0, pre min/max -2.067/2.047
+sample 1: label=0, pre min/max -2.118/2.013
+sample 2: label=0, pre min/max -2.101/2.117
+Train class counts: {0: 219122, 1: 25802, 2: 20933, 3: 22092}
+
+Class weights (inverse-freq, normalized):
+  no-damage       (label 0): 0.1339
+  minor-damage    (label 1): 1.1369
+  major-damage    (label 2): 1.4014
+  destroyed       (label 3): 1.3278
+
+✅ class_weights saved to: ./models/class_weights.npy
+✅ DataLoaders ready  |  train=287949  val=61704  test=61704
+Scanning one full epoch for batch label distribution...
+Batch label distribution over one full epoch (sampled):
+  no-damage       (label 0): 72035  (25.0%)  ████████████
+  minor-damage    (label 1): 71726  (24.9%)  ████████████
+  major-damage    (label 2): 71895  (25.0%)  ████████████
+  destroyed       (label 3): 72293  (25.1%)  ████████████
+
+✅ If distribution is roughly equal (~25% each), sampler is working correctly.
+✅ FocalLoss ready    | gamma=2.0, alpha=inverse-frequency weights
+✅ WeightedCE ready   | weights = ['0.1339', '1.1369', '1.4014', '1.3278']
+✅ optimise_thresholds() ready
+✅ predict_with_thresholds() ready
+
+Phase 03 complete — all imbalance countermeasures are active.
+✅ prototypical_loss() ready
+   Formula: L_proto = CrossEntropy(-||q - prototype_c||²)
+
+✅ SupConLoss ready
+   temperature=0.07 | formula: L_supcon pulls same-class, pushes different-class
+
+✅ Combined: L_total = L_proto + 0.2 × L_SupCon
+  Class 0 (no-damage      ): 219122 samples
+  Class 1 (minor-damage   ): 25802 samples
+  Class 2 (major-damage   ): 20933 samples
+  Class 3 (destroyed      ): 22092 samples
+  Class 0 (no-damage      ): 219122 samples
+  Class 1 (minor-damage   ): 25802 samples
+  Class 2 (major-damage   ): 20933 samples
+  Class 3 (destroyed      ): 22092 samples
+  Class 0 (no-damage      ): 219122 samples
+  Class 1 (minor-damage   ): 25802 samples
+  Class 2 (major-damage   ): 20933 samples
+  Class 3 (destroyed      ): 22092 samples
+  Class 0 (no-damage      ): 219122 samples
+  Class 1 (minor-damage   ): 25802 samples
+  Class 2 (major-damage   ): 20933 samples
+  Class 3 (destroyed      ): 22092 samples
+EpisodicDataset ready | n_way=4 k_shot=10 n_query=10
+  Class 0 (no-damage      ): 219122 original → 219122 pool
+  Class 1 (minor-damage   ): 25802 original → 25802 pool
+  Class 2 (major-damage   ): 20933 original → 20933 pool
+  Class 3 (destroyed      ): 22092 original → 22092 pool
+
+✅ episodic_loader ready | 300 episodes/epoch
+   Per episode: 40 support + 40 query samples
+Device: cuda
+Trying timm.create_model('swin_tiny_patch4_window7_224', pretrained=True, img_size=256, features_only=True) ...
+FALLBACK: Attempting to load pretrained weights and interpolate positional biases...
+Created target model (pretrained=False).
+Loading pretrained source model state_dict via timm (this may download the checkpoint)...
+Loaded source state_dict.
+Loaded interpolated state into target model.
+Missing keys count: 0 Unexpected keys count: 0
+Status: interpolated
+Model is ready on device.
+Final Siamese model ready.
+✅ SiameseSwinFSL ready
+   forward_embed() output: (4, 256)   (256-d embedding)
+   forward()       output: (4, 4)   (4-class logits)
+========================================================================
+  PROJECT 3 — Baseline FSL  |  Episodic Prototypical + SupCon Training
+========================================================================
+  Device        : cuda
+  Episodes/epoch: 300  |  N-way: 4  |  K-shot: 10  |  N-query: 10
+  Max epochs    : 50  |  Early-stop patience: 5
+  LR            : 0.0001  |  Scheduler: OneCycleLR (T_max=50)
+  Loss          : L_proto + 0.2 × L_SupCon  (SupCon temp=0.07)
+  Checkpoint    : ./models/p3_baseline_best_20260311_225503.pth
+  Started at    : 22:55:03
+========================================================================
+
+┌─ Epoch 01/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=2.3498 (proto=1.4585 supcon=4.4562) | ep_acc=0.2942 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=2.3217 (proto=1.4250 supcon=4.4834) | ep_acc=0.3073 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=2.3134 (proto=1.4128 supcon=4.5031) | ep_acc=0.3182 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=2.3020 (proto=1.3999 supcon=4.5104) | ep_acc=0.3259 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=2.2928 (proto=1.3897 supcon=4.5153) | ep_acc=0.3310 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.6s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 01 Summary ──
+│  LR            : 9.99e-05
+│  Train losses  : L_proto=1.3897  L_supcon=4.5153  L_total=2.2928
+│  Episode acc   : 0.3310  (33.1%)
+│  Val Macro F1  : 0.2741 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.450  minor=0.175  major=0.221  dest=0.250
+│  Best so far   : 0.2741  |  Patience: 0/5
+│  Epoch time    : 309.2s  |  Total elapsed: 5.2 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 02/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=2.2565 (proto=1.3509 supcon=4.5283) | ep_acc=0.3571 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=2.2381 (proto=1.3342 supcon=4.5198) | ep_acc=0.3731 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=2.2354 (proto=1.3310 supcon=4.5219) | ep_acc=0.3782 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=2.2313 (proto=1.3277 supcon=4.5179) | ep_acc=0.3792 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=2.2268 (proto=1.3232 supcon=4.5178) | ep_acc=0.3807 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.9s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 02 Summary ──
+│  LR            : 9.96e-05
+│  Train losses  : L_proto=1.3232  L_supcon=4.5178  L_total=2.2268
+│  Episode acc   : 0.3807  (38.1%)
+│  Val Macro F1  : 0.3643 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.634  minor=0.186  major=0.272  dest=0.365
+│  Best so far   : 0.3643  |  Patience: 0/5
+│  Epoch time    : 309.6s  |  Total elapsed: 14.0 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 03/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=2.1909 (proto=1.2924 supcon=4.4925) | ep_acc=0.3938 | 1.0 eps/s  ETA 249s
+│  Episode 120/300 | L_total=2.1888 (proto=1.2912 supcon=4.4880) | ep_acc=0.3844 | 1.0 eps/s  ETA 187s
+│  Episode 180/300 | L_total=2.1762 (proto=1.2797 supcon=4.4825) | ep_acc=0.3992 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=2.1582 (proto=1.2631 supcon=4.4759) | ep_acc=0.4103 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=2.1568 (proto=1.2616 supcon=4.4764) | ep_acc=0.4131 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.5s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 03 Summary ──
+│  LR            : 9.91e-05
+│  Train losses  : L_proto=1.2616  L_supcon=4.4764  L_total=2.1568
+│  Episode acc   : 0.4131  (41.3%)
+│  Val Macro F1  : 0.3899 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.619  minor=0.250  major=0.259  dest=0.431
+│  Best so far   : 0.3899  |  Patience: 0/5
+│  Epoch time    : 310.3s  |  Total elapsed: 22.8 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 04/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=2.1131 (proto=1.2225 supcon=4.4530) | ep_acc=0.4492 | 1.0 eps/s  ETA 251s
+│  Episode 120/300 | L_total=2.0923 (proto=1.2038 supcon=4.4422) | ep_acc=0.4554 | 1.0 eps/s  ETA 187s
+│  Episode 180/300 | L_total=2.0940 (proto=1.2062 supcon=4.4388) | ep_acc=0.4521 | 1.0 eps/s  ETA 125s
+│  Episode 240/300 | L_total=2.0935 (proto=1.2060 supcon=4.4374) | ep_acc=0.4535 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=2.0874 (proto=1.2005 supcon=4.4342) | ep_acc=0.4593 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.9s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 04 Summary ──
+│  LR            : 9.84e-05
+│  Train losses  : L_proto=1.2005  L_supcon=4.4342  L_total=2.0874
+│  Episode acc   : 0.4593  (45.9%)
+│  Val Macro F1  : 0.4231 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.701  minor=0.204  major=0.273  dest=0.514
+│  Best so far   : 0.4231  |  Patience: 0/5
+│  Epoch time    : 310.8s  |  Total elapsed: 31.7 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 05/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=2.0690 (proto=1.1884 supcon=4.4029) | ep_acc=0.4563 | 1.0 eps/s  ETA 251s
+│  Episode 120/300 | L_total=2.0748 (proto=1.1909 supcon=4.4192) | ep_acc=0.4554 | 1.0 eps/s  ETA 187s
+│  Episode 180/300 | L_total=2.0677 (proto=1.1864 supcon=4.4064) | ep_acc=0.4624 | 1.0 eps/s  ETA 125s
+│  Episode 240/300 | L_total=2.0643 (proto=1.1837 supcon=4.4029) | ep_acc=0.4690 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=2.0560 (proto=1.1765 supcon=4.3975) | ep_acc=0.4708 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.7s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 05 Summary ──
+│  LR            : 9.76e-05
+│  Train losses  : L_proto=1.1765  L_supcon=4.3975  L_total=2.0560
+│  Episode acc   : 0.4708  (47.1%)
+│  Val Macro F1  : 0.4005
+│  Per-class F1  : no-dmg=0.657  minor=0.215  major=0.259  dest=0.471
+│  Best so far   : 0.4231  |  Patience: 0/5
+│  Epoch time    : 312.7s  |  Total elapsed: 40.5 min
+│
+│  Confusion matrix (ep 5):
+│    [no-damage      ]  23843  7147  10334  5631
+│    [minor-damage   ]   929  1662  2064   874
+│    [major-damage   ]   476   745  2558   707
+│    [destroyed      ]   386   378   291  3679
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 06/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=2.0359 (proto=1.1560 supcon=4.3997) | ep_acc=0.4925 | 1.0 eps/s  ETA 251s
+│  Episode 120/300 | L_total=2.0264 (proto=1.1482 supcon=4.3914) | ep_acc=0.4913 | 1.0 eps/s  ETA 187s
+│  Episode 180/300 | L_total=2.0161 (proto=1.1403 supcon=4.3793) | ep_acc=0.4958 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=2.0191 (proto=1.1430 supcon=4.3804) | ep_acc=0.4940 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=2.0190 (proto=1.1429 supcon=4.3803) | ep_acc=0.4963 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.0s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 06 Summary ──
+│  LR            : 9.65e-05
+│  Train losses  : L_proto=1.1429  L_supcon=4.3803  L_total=2.0190
+│  Episode acc   : 0.4963  (49.6%)
+│  Val Macro F1  : 0.4386 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.707  minor=0.227  major=0.297  dest=0.524
+│  Best so far   : 0.4386  |  Patience: 1/5
+│  Epoch time    : 309.3s  |  Total elapsed: 49.4 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 07/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.9979 (proto=1.1278 supcon=4.3506) | ep_acc=0.4950 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.9859 (proto=1.1170 supcon=4.3443) | ep_acc=0.5058 | 1.0 eps/s  ETA 186s
+│  Episode 180/300 | L_total=1.9741 (proto=1.1058 supcon=4.3418) | ep_acc=0.5135 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=1.9730 (proto=1.1047 supcon=4.3414) | ep_acc=0.5150 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.9654 (proto=1.0978 supcon=4.3380) | ep_acc=0.5181 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.8s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 07 Summary ──
+│  LR            : 9.53e-05
+│  Train losses  : L_proto=1.0978  L_supcon=4.3380  L_total=1.9654
+│  Episode acc   : 0.5181  (51.8%)
+│  Val Macro F1  : 0.4979 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.739  minor=0.257  major=0.388  dest=0.608
+│  Best so far   : 0.4979  |  Patience: 0/5
+│  Epoch time    : 310.3s  |  Total elapsed: 58.2 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 08/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.9451 (proto=1.0808 supcon=4.3211) | ep_acc=0.5396 | 1.0 eps/s  ETA 250s
+│  Episode 120/300 | L_total=1.9482 (proto=1.0817 supcon=4.3325) | ep_acc=0.5398 | 1.0 eps/s  ETA 187s
+│  Episode 180/300 | L_total=1.9497 (proto=1.0842 supcon=4.3273) | ep_acc=0.5360 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=1.9458 (proto=1.0803 supcon=4.3272) | ep_acc=0.5402 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.9420 (proto=1.0774 supcon=4.3233) | ep_acc=0.5458 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.2s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 08 Summary ──
+│  LR            : 9.39e-05
+│  Train losses  : L_proto=1.0774  L_supcon=4.3233  L_total=1.9420
+│  Episode acc   : 0.5458  (54.6%)
+│  Val Macro F1  : 0.5261 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.757  minor=0.292  major=0.402  dest=0.654
+│  Best so far   : 0.5261  |  Patience: 0/5
+│  Epoch time    : 310.6s  |  Total elapsed: 67.0 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 09/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.8889 (proto=1.0290 supcon=4.2997) | ep_acc=0.5700 | 1.0 eps/s  ETA 249s
+│  Episode 120/300 | L_total=1.8984 (proto=1.0382 supcon=4.3008) | ep_acc=0.5706 | 1.0 eps/s  ETA 187s
+│  Episode 180/300 | L_total=1.8958 (proto=1.0352 supcon=4.3031) | ep_acc=0.5704 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=1.8964 (proto=1.0358 supcon=4.3028) | ep_acc=0.5695 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.8898 (proto=1.0298 supcon=4.2996) | ep_acc=0.5717 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.4s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 09 Summary ──
+│  LR            : 9.23e-05
+│  Train losses  : L_proto=1.0298  L_supcon=4.2996  L_total=1.8898
+│  Episode acc   : 0.5717  (57.2%)
+│  Val Macro F1  : 0.5433 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.790  minor=0.309  major=0.422  dest=0.652
+│  Best so far   : 0.5433  |  Patience: 0/5
+│  Epoch time    : 310.5s  |  Total elapsed: 75.9 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 10/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.8574 (proto=1.0036 supcon=4.2690) | ep_acc=0.5908 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.8553 (proto=1.0016 supcon=4.2687) | ep_acc=0.5890 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.8613 (proto=1.0073 supcon=4.2700) | ep_acc=0.5865 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.8588 (proto=1.0042 supcon=4.2733) | ep_acc=0.5893 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.8528 (proto=0.9986 supcon=4.2710) | ep_acc=0.5948 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.7s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 10 Summary ──
+│  LR            : 9.05e-05
+│  Train losses  : L_proto=0.9986  L_supcon=4.2710  L_total=1.8528
+│  Episode acc   : 0.5948  (59.5%)
+│  Val Macro F1  : 0.5165
+│  Per-class F1  : no-dmg=0.744  minor=0.309  major=0.402  dest=0.611
+│  Best so far   : 0.5433  |  Patience: 0/5
+│  Epoch time    : 307.6s  |  Total elapsed: 84.7 min
+│
+│  Confusion matrix (ep 10):
+│    [no-damage      ]  28593  10859  4439  3064
+│    [minor-damage   ]   777  3266  1071   415
+│    [major-damage   ]   341  1055  2578   512
+│    [destroyed      ]   231   402   260  3841
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 11/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.7837 (proto=0.9367 supcon=4.2350) | ep_acc=0.6317 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.8048 (proto=0.9557 supcon=4.2455) | ep_acc=0.6142 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.8156 (proto=0.9658 supcon=4.2490) | ep_acc=0.6111 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.8151 (proto=0.9655 supcon=4.2479) | ep_acc=0.6124 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.8157 (proto=0.9665 supcon=4.2457) | ep_acc=0.6166 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.8s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 11 Summary ──
+│  LR            : 8.86e-05
+│  Train losses  : L_proto=0.9665  L_supcon=4.2457  L_total=1.8157
+│  Episode acc   : 0.6166  (61.7%)
+│  Val Macro F1  : 0.5372
+│  Per-class F1  : no-dmg=0.778  minor=0.357  major=0.381  dest=0.632
+│  Best so far   : 0.5433  |  Patience: 1/5
+│  Epoch time    : 307.6s  |  Total elapsed: 93.4 min
+│  No improvement. Patience counter: 2/5 (3 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 12/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.8279 (proto=0.9774 supcon=4.2525) | ep_acc=0.6004 | 1.0 eps/s  ETA 249s
+│  Episode 120/300 | L_total=1.8295 (proto=0.9781 supcon=4.2567) | ep_acc=0.6019 | 1.0 eps/s  ETA 187s
+│  Episode 180/300 | L_total=1.8266 (proto=0.9755 supcon=4.2554) | ep_acc=0.6058 | 1.0 eps/s  ETA 125s
+│  Episode 240/300 | L_total=1.8229 (proto=0.9733 supcon=4.2476) | ep_acc=0.6092 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.8175 (proto=0.9685 supcon=4.2453) | ep_acc=0.6139 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.3s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 12 Summary ──
+│  LR            : 8.66e-05
+│  Train losses  : L_proto=0.9685  L_supcon=4.2453  L_total=1.8175
+│  Episode acc   : 0.6139  (61.4%)
+│  Val Macro F1  : 0.5699 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.811  minor=0.385  major=0.421  dest=0.663
+│  Best so far   : 0.5699  |  Patience: 2/5
+│  Epoch time    : 311.1s  |  Total elapsed: 102.3 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 13/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.7720 (proto=0.9264 supcon=4.2276) | ep_acc=0.6354 | 0.9 eps/s  ETA 253s
+│  Episode 120/300 | L_total=1.8099 (proto=0.9615 supcon=4.2422) | ep_acc=0.6177 | 1.0 eps/s  ETA 189s
+│  Episode 180/300 | L_total=1.8020 (proto=0.9552 supcon=4.2339) | ep_acc=0.6243 | 1.0 eps/s  ETA 125s
+│  Episode 240/300 | L_total=1.7943 (proto=0.9485 supcon=4.2290) | ep_acc=0.6257 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.7941 (proto=0.9487 supcon=4.2270) | ep_acc=0.6248 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.5s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 13 Summary ──
+│  LR            : 8.44e-05
+│  Train losses  : L_proto=0.9487  L_supcon=4.2270  L_total=1.7941
+│  Episode acc   : 0.6248  (62.5%)
+│  Val Macro F1  : 0.5502
+│  Per-class F1  : no-dmg=0.785  minor=0.347  major=0.410  dest=0.659
+│  Best so far   : 0.5699  |  Patience: 0/5
+│  Epoch time    : 310.1s  |  Total elapsed: 111.1 min
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 14/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.7804 (proto=0.9398 supcon=4.2029) | ep_acc=0.6221 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.7817 (proto=0.9388 supcon=4.2146) | ep_acc=0.6273 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.7705 (proto=0.9283 supcon=4.2115) | ep_acc=0.6364 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.7707 (proto=0.9289 supcon=4.2090) | ep_acc=0.6390 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.7739 (proto=0.9324 supcon=4.2078) | ep_acc=0.6393 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.1s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 14 Summary ──
+│  LR            : 8.21e-05
+│  Train losses  : L_proto=0.9324  L_supcon=4.2078  L_total=1.7739
+│  Episode acc   : 0.6393  (63.9%)
+│  Val Macro F1  : 0.5811 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.824  minor=0.366  major=0.453  dest=0.681
+│  Best so far   : 0.5811  |  Patience: 1/5
+│  Epoch time    : 307.7s  |  Total elapsed: 119.9 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 15/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.7409 (proto=0.9022 supcon=4.1935) | ep_acc=0.6517 | 1.0 eps/s  ETA 249s
+│  Episode 120/300 | L_total=1.7337 (proto=0.8950 supcon=4.1933) | ep_acc=0.6529 | 1.0 eps/s  ETA 186s
+│  Episode 180/300 | L_total=1.7256 (proto=0.8884 supcon=4.1863) | ep_acc=0.6581 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=1.7300 (proto=0.8925 supcon=4.1872) | ep_acc=0.6555 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.7273 (proto=0.8900 supcon=4.1866) | ep_acc=0.6545 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.4s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 15 Summary ──
+│  LR            : 7.96e-05
+│  Train losses  : L_proto=0.8900  L_supcon=4.1866  L_total=1.7273
+│  Episode acc   : 0.6545  (65.5%)
+│  Val Macro F1  : 0.5671
+│  Per-class F1  : no-dmg=0.797  minor=0.364  major=0.446  dest=0.662
+│  Best so far   : 0.5811  |  Patience: 0/5
+│  Epoch time    : 308.6s  |  Total elapsed: 128.7 min
+│
+│  Confusion matrix (ep 15):
+│    [no-damage      ]  31892  9224  3638  2201
+│    [minor-damage   ]   625  3550   988   366
+│    [major-damage   ]   335   938  2728   485
+│    [destroyed      ]   207   285   392  3850
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 16/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.6960 (proto=0.8609 supcon=4.1754) | ep_acc=0.6717 | 1.0 eps/s  ETA 250s
+│  Episode 120/300 | L_total=1.7090 (proto=0.8732 supcon=4.1788) | ep_acc=0.6650 | 1.0 eps/s  ETA 186s
+│  Episode 180/300 | L_total=1.7117 (proto=0.8760 supcon=4.1784) | ep_acc=0.6619 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=1.7052 (proto=0.8705 supcon=4.1732) | ep_acc=0.6650 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.7074 (proto=0.8726 supcon=4.1744) | ep_acc=0.6650 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.2s)
+│  Running prototype validation... done (116.6s)
+│
+│  ── Epoch 16 Summary ──
+│  LR            : 7.70e-05
+│  Train losses  : L_proto=0.8726  L_supcon=4.1744  L_total=1.7074
+│  Episode acc   : 0.6650  (66.5%)
+│  Val Macro F1  : 0.5834 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.809  minor=0.393  major=0.453  dest=0.679
+│  Best so far   : 0.5834  |  Patience: 1/5
+│  Epoch time    : 308.4s  |  Total elapsed: 137.5 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 17/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.7374 (proto=0.8996 supcon=4.1888) | ep_acc=0.6613 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.7327 (proto=0.8960 supcon=4.1836) | ep_acc=0.6556 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.7274 (proto=0.8915 supcon=4.1794) | ep_acc=0.6560 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.7142 (proto=0.8797 supcon=4.1724) | ep_acc=0.6581 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.7078 (proto=0.8742 supcon=4.1681) | ep_acc=0.6601 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.6s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 17 Summary ──
+│  LR            : 7.43e-05
+│  Train losses  : L_proto=0.8742  L_supcon=4.1681  L_total=1.7078
+│  Episode acc   : 0.6601  (66.0%)
+│  Val Macro F1  : 0.5902 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.827  minor=0.422  major=0.459  dest=0.652
+│  Best so far   : 0.5902  |  Patience: 0/5
+│  Epoch time    : 307.1s  |  Total elapsed: 146.3 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 18/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.7191 (proto=0.8861 supcon=4.1653) | ep_acc=0.6483 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.7117 (proto=0.8801 supcon=4.1579) | ep_acc=0.6579 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.6931 (proto=0.8635 supcon=4.1479) | ep_acc=0.6647 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=1.6888 (proto=0.8590 supcon=4.1494) | ep_acc=0.6688 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.6889 (proto=0.8590 supcon=4.1494) | ep_acc=0.6689 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.0s)
+│  Running prototype validation... done (116.6s)
+│
+│  ── Epoch 18 Summary ──
+│  LR            : 7.16e-05
+│  Train losses  : L_proto=0.8590  L_supcon=4.1494  L_total=1.6889
+│  Episode acc   : 0.6689  (66.9%)
+│  Val Macro F1  : 0.6086 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.835  minor=0.399  major=0.494  dest=0.707
+│  Best so far   : 0.6086  |  Patience: 0/5
+│  Epoch time    : 308.3s  |  Total elapsed: 155.1 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 19/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.7001 (proto=0.8701 supcon=4.1503) | ep_acc=0.6679 | 1.0 eps/s  ETA 249s
+│  Episode 120/300 | L_total=1.6912 (proto=0.8616 supcon=4.1480) | ep_acc=0.6700 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.6817 (proto=0.8529 supcon=4.1438) | ep_acc=0.6756 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.6835 (proto=0.8546 supcon=4.1444) | ep_acc=0.6768 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.6861 (proto=0.8568 supcon=4.1462) | ep_acc=0.6761 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.2s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 19 Summary ──
+│  LR            : 6.87e-05
+│  Train losses  : L_proto=0.8568  L_supcon=4.1462  L_total=1.6861
+│  Episode acc   : 0.6761  (67.6%)
+│  Val Macro F1  : 0.6090 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.840  minor=0.423  major=0.485  dest=0.688
+│  Best so far   : 0.6090  |  Patience: 0/5
+│  Epoch time    : 307.7s  |  Total elapsed: 163.9 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 20/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.6730 (proto=0.8433 supcon=4.1486) | ep_acc=0.6717 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.6766 (proto=0.8472 supcon=4.1468) | ep_acc=0.6733 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.6581 (proto=0.8317 supcon=4.1320) | ep_acc=0.6790 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.6505 (proto=0.8244 supcon=4.1306) | ep_acc=0.6824 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.6491 (proto=0.8232 supcon=4.1293) | ep_acc=0.6833 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.9s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 20 Summary ──
+│  LR            : 6.58e-05
+│  Train losses  : L_proto=0.8232  L_supcon=4.1293  L_total=1.6491
+│  Episode acc   : 0.6833  (68.3%)
+│  Val Macro F1  : 0.6193 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.846  minor=0.435  major=0.479  dest=0.717
+│  Best so far   : 0.6193  |  Patience: 0/5
+│  Epoch time    : 307.9s  |  Total elapsed: 172.7 min
+│
+│  Confusion matrix (ep 20):
+│    [no-damage      ]  35329  6660  3346  1620
+│    [minor-damage   ]   665  3709   930   225
+│    [major-damage   ]   300   899  2855   432
+│    [destroyed      ]   271   247   300  3916
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 21/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.6227 (proto=0.7990 supcon=4.1186) | ep_acc=0.7013 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.6333 (proto=0.8090 supcon=4.1214) | ep_acc=0.6977 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.6212 (proto=0.7988 supcon=4.1120) | ep_acc=0.6993 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.6299 (proto=0.8072 supcon=4.1139) | ep_acc=0.6948 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.6256 (proto=0.8031 supcon=4.1126) | ep_acc=0.6959 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.7s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 21 Summary ──
+│  LR            : 6.28e-05
+│  Train losses  : L_proto=0.8031  L_supcon=4.1126  L_total=1.6256
+│  Episode acc   : 0.6959  (69.6%)
+│  Val Macro F1  : 0.6239 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.849  minor=0.431  major=0.496  dest=0.720
+│  Best so far   : 0.6239  |  Patience: 0/5
+│  Epoch time    : 306.1s  |  Total elapsed: 181.4 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 22/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.6512 (proto=0.8265 supcon=4.1237) | ep_acc=0.6808 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.6602 (proto=0.8357 supcon=4.1226) | ep_acc=0.6783 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.6535 (proto=0.8290 supcon=4.1223) | ep_acc=0.6796 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.6465 (proto=0.8232 supcon=4.1161) | ep_acc=0.6846 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.6382 (proto=0.8160 supcon=4.1106) | ep_acc=0.6895 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.6s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 22 Summary ──
+│  LR            : 5.98e-05
+│  Train losses  : L_proto=0.8160  L_supcon=4.1106  L_total=1.6382
+│  Episode acc   : 0.6895  (69.0%)
+│  Val Macro F1  : 0.6365 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.863  minor=0.449  major=0.515  dest=0.719
+│  Best so far   : 0.6365  |  Patience: 0/5
+│  Epoch time    : 307.7s  |  Total elapsed: 190.2 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 23/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5977 (proto=0.7790 supcon=4.0934) | ep_acc=0.6979 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.6090 (proto=0.7896 supcon=4.0969) | ep_acc=0.6917 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.6152 (proto=0.7959 supcon=4.0962) | ep_acc=0.6950 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.6154 (proto=0.7961 supcon=4.0964) | ep_acc=0.6956 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.6155 (proto=0.7963 supcon=4.0959) | ep_acc=0.6968 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.6s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 23 Summary ──
+│  LR            : 5.67e-05
+│  Train losses  : L_proto=0.7963  L_supcon=4.0959  L_total=1.6155
+│  Episode acc   : 0.6968  (69.7%)
+│  Val Macro F1  : 0.6314
+│  Per-class F1  : no-dmg=0.857  minor=0.441  major=0.525  dest=0.703
+│  Best so far   : 0.6365  |  Patience: 0/5
+│  Epoch time    : 306.8s  |  Total elapsed: 199.0 min
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 24/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.6217 (proto=0.8020 supcon=4.0984) | ep_acc=0.6950 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.6122 (proto=0.7934 supcon=4.0937) | ep_acc=0.6967 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.6158 (proto=0.7966 supcon=4.0961) | ep_acc=0.6956 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.6187 (proto=0.7999 supcon=4.0942) | ep_acc=0.6951 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.6247 (proto=0.8046 supcon=4.1005) | ep_acc=0.6931 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.5s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 24 Summary ──
+│  LR            : 5.36e-05
+│  Train losses  : L_proto=0.8046  L_supcon=4.1005  L_total=1.6247
+│  Episode acc   : 0.6931  (69.3%)
+│  Val Macro F1  : 0.6370 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.867  minor=0.443  major=0.510  dest=0.727
+│  Best so far   : 0.6370  |  Patience: 1/5
+│  Epoch time    : 307.0s  |  Total elapsed: 207.8 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 25/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5955 (proto=0.7809 supcon=4.0732) | ep_acc=0.7067 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.5838 (proto=0.7697 supcon=4.0704) | ep_acc=0.7058 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.5855 (proto=0.7719 supcon=4.0680) | ep_acc=0.7044 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.5885 (proto=0.7745 supcon=4.0698) | ep_acc=0.7031 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.5865 (proto=0.7740 supcon=4.0628) | ep_acc=0.7041 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.1s)
+│  Running prototype validation... done (116.6s)
+│
+│  ── Epoch 25 Summary ──
+│  LR            : 5.05e-05
+│  Train losses  : L_proto=0.7740  L_supcon=4.0628  L_total=1.5865
+│  Episode acc   : 0.7041  (70.4%)
+│  Val Macro F1  : 0.6409 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.865  minor=0.447  major=0.516  dest=0.735
+│  Best so far   : 0.6409  |  Patience: 0/5
+│  Epoch time    : 307.6s  |  Total elapsed: 216.6 min
+│
+│  Confusion matrix (ep 25):
+│    [no-damage      ]  36736  6299  2472  1448
+│    [minor-damage   ]   675  3711   923   220
+│    [major-damage   ]   295   874  2841   476
+│    [destroyed      ]   257   190   288  3999
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 26/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5880 (proto=0.7748 supcon=4.0659) | ep_acc=0.6979 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.5765 (proto=0.7637 supcon=4.0639) | ep_acc=0.7108 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.5812 (proto=0.7683 supcon=4.0647) | ep_acc=0.7104 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.5868 (proto=0.7726 supcon=4.0711) | ep_acc=0.7095 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.5814 (proto=0.7677 supcon=4.0685) | ep_acc=0.7102 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.7s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 26 Summary ──
+│  LR            : 4.74e-05
+│  Train losses  : L_proto=0.7677  L_supcon=4.0685  L_total=1.5814
+│  Episode acc   : 0.7102  (71.0%)
+│  Val Macro F1  : 0.6441 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.867  minor=0.462  major=0.515  dest=0.732
+│  Best so far   : 0.6441  |  Patience: 0/5
+│  Epoch time    : 307.3s  |  Total elapsed: 225.3 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 27/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5828 (proto=0.7688 supcon=4.0699) | ep_acc=0.7071 | 1.0 eps/s  ETA 249s
+│  Episode 120/300 | L_total=1.5845 (proto=0.7683 supcon=4.0806) | ep_acc=0.7035 | 1.0 eps/s  ETA 186s
+│  Episode 180/300 | L_total=1.5777 (proto=0.7624 supcon=4.0765) | ep_acc=0.7093 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=1.5799 (proto=0.7651 supcon=4.0737) | ep_acc=0.7092 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.5822 (proto=0.7678 supcon=4.0718) | ep_acc=0.7081 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.9s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 27 Summary ──
+│  LR            : 4.43e-05
+│  Train losses  : L_proto=0.7678  L_supcon=4.0718  L_total=1.5822
+│  Episode acc   : 0.7081  (70.8%)
+│  Val Macro F1  : 0.6425
+│  Per-class F1  : no-dmg=0.869  minor=0.465  major=0.519  dest=0.717
+│  Best so far   : 0.6441  |  Patience: 0/5
+│  Epoch time    : 309.3s  |  Total elapsed: 234.1 min
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 28/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5564 (proto=0.7477 supcon=4.0432) | ep_acc=0.7150 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.5602 (proto=0.7499 supcon=4.0517) | ep_acc=0.7121 | 1.0 eps/s  ETA 186s
+│  Episode 180/300 | L_total=1.5564 (proto=0.7462 supcon=4.0511) | ep_acc=0.7118 | 1.0 eps/s  ETA 124s
+│  Episode 240/300 | L_total=1.5596 (proto=0.7490 supcon=4.0534) | ep_acc=0.7129 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.5594 (proto=0.7486 supcon=4.0542) | ep_acc=0.7140 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.3s)
+│  Running prototype validation... done (117.0s)
+│
+│  ── Epoch 28 Summary ──
+│  LR            : 4.12e-05
+│  Train losses  : L_proto=0.7486  L_supcon=4.0542  L_total=1.5594
+│  Episode acc   : 0.7140  (71.4%)
+│  Val Macro F1  : 0.6474 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.865  minor=0.455  major=0.538  dest=0.732
+│  Best so far   : 0.6474  |  Patience: 1/5
+│  Epoch time    : 309.0s  |  Total elapsed: 243.0 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 29/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5411 (proto=0.7323 supcon=4.0441) | ep_acc=0.7271 | 1.0 eps/s  ETA 249s
+│  Episode 120/300 | L_total=1.5603 (proto=0.7496 supcon=4.0537) | ep_acc=0.7204 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.5527 (proto=0.7430 supcon=4.0484) | ep_acc=0.7229 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.5544 (proto=0.7445 supcon=4.0495) | ep_acc=0.7241 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.5464 (proto=0.7376 supcon=4.0439) | ep_acc=0.7263 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.3s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 29 Summary ──
+│  LR            : 3.82e-05
+│  Train losses  : L_proto=0.7376  L_supcon=4.0439  L_total=1.5464
+│  Episode acc   : 0.7263  (72.6%)
+│  Val Macro F1  : 0.6564 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.874  minor=0.468  major=0.527  dest=0.757
+│  Best so far   : 0.6564  |  Patience: 0/5
+│  Epoch time    : 307.7s  |  Total elapsed: 251.8 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 30/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5495 (proto=0.7422 supcon=4.0365) | ep_acc=0.7196 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.5549 (proto=0.7473 supcon=4.0382) | ep_acc=0.7221 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.5493 (proto=0.7423 supcon=4.0347) | ep_acc=0.7204 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.5540 (proto=0.7462 supcon=4.0386) | ep_acc=0.7166 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.5536 (proto=0.7457 supcon=4.0392) | ep_acc=0.7179 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.4s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 30 Summary ──
+│  LR            : 3.52e-05
+│  Train losses  : L_proto=0.7457  L_supcon=4.0392  L_total=1.5536
+│  Episode acc   : 0.7179  (71.8%)
+│  Val Macro F1  : 0.6542
+│  Per-class F1  : no-dmg=0.873  minor=0.462  major=0.537  dest=0.745
+│  Best so far   : 0.6564  |  Patience: 0/5
+│  Epoch time    : 307.1s  |  Total elapsed: 260.5 min
+│
+│  Confusion matrix (ep 30):
+│    [no-damage      ]  37267  6006  2324  1358
+│    [minor-damage   ]   679  3801   816   233
+│    [major-damage   ]   267   904  2900   415
+│    [destroyed      ]   251   203   278  4002
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 31/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5904 (proto=0.7787 supcon=4.0587) | ep_acc=0.7092 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.5888 (proto=0.7769 supcon=4.0596) | ep_acc=0.7075 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.5738 (proto=0.7636 supcon=4.0507) | ep_acc=0.7124 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.5535 (proto=0.7457 supcon=4.0390) | ep_acc=0.7189 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.5540 (proto=0.7458 supcon=4.0409) | ep_acc=0.7188 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (101.9s)
+│  Running prototype validation... done (116.6s)
+│
+│  ── Epoch 31 Summary ──
+│  LR            : 3.23e-05
+│  Train losses  : L_proto=0.7458  L_supcon=4.0409  L_total=1.5540
+│  Episode acc   : 0.7188  (71.9%)
+│  Val Macro F1  : 0.6502
+│  Per-class F1  : no-dmg=0.863  minor=0.448  major=0.550  dest=0.740
+│  Best so far   : 0.6564  |  Patience: 1/5
+│  Epoch time    : 306.5s  |  Total elapsed: 269.3 min
+│  No improvement. Patience counter: 2/5 (3 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 32/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5378 (proto=0.7303 supcon=4.0373) | ep_acc=0.7313 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.5547 (proto=0.7458 supcon=4.0447) | ep_acc=0.7160 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.5381 (proto=0.7312 supcon=4.0348) | ep_acc=0.7203 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.5361 (proto=0.7296 supcon=4.0324) | ep_acc=0.7223 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.5379 (proto=0.7315 supcon=4.0317) | ep_acc=0.7209 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.9s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 32 Summary ──
+│  LR            : 2.94e-05
+│  Train losses  : L_proto=0.7315  L_supcon=4.0317  L_total=1.5379
+│  Episode acc   : 0.7209  (72.1%)
+│  Val Macro F1  : 0.6513
+│  Per-class F1  : no-dmg=0.868  minor=0.461  major=0.538  dest=0.738
+│  Best so far   : 0.6564  |  Patience: 2/5
+│  Epoch time    : 306.5s  |  Total elapsed: 278.0 min
+│  No improvement. Patience counter: 3/5 (2 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 33/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5188 (proto=0.7180 supcon=4.0039) | ep_acc=0.7267 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.5160 (proto=0.7156 supcon=4.0017) | ep_acc=0.7260 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.5177 (proto=0.7158 supcon=4.0096) | ep_acc=0.7265 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.5224 (proto=0.7199 supcon=4.0123) | ep_acc=0.7259 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.5073 (proto=0.7064 supcon=4.0047) | ep_acc=0.7315 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.4s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 33 Summary ──
+│  LR            : 2.67e-05
+│  Train losses  : L_proto=0.7064  L_supcon=4.0047  L_total=1.5073
+│  Episode acc   : 0.7315  (73.2%)
+│  Val Macro F1  : 0.6566 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.871  minor=0.461  major=0.558  dest=0.736
+│  Best so far   : 0.6566  |  Patience: 3/5
+│  Epoch time    : 306.8s  |  Total elapsed: 286.8 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 34/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5421 (proto=0.7374 supcon=4.0233) | ep_acc=0.7204 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.5210 (proto=0.7190 supcon=4.0097) | ep_acc=0.7256 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.5012 (proto=0.7017 supcon=3.9974) | ep_acc=0.7339 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.5004 (proto=0.7015 supcon=3.9941) | ep_acc=0.7328 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4929 (proto=0.6949 supcon=3.9899) | ep_acc=0.7366 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.1s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 34 Summary ──
+│  LR            : 2.40e-05
+│  Train losses  : L_proto=0.6949  L_supcon=3.9899  L_total=1.4929
+│  Episode acc   : 0.7366  (73.7%)
+│  Val Macro F1  : 0.6606 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.874  minor=0.469  major=0.562  dest=0.738
+│  Best so far   : 0.6606  |  Patience: 0/5
+│  Epoch time    : 306.9s  |  Total elapsed: 295.6 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 35/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.5104 (proto=0.7131 supcon=3.9862) | ep_acc=0.7296 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.4829 (proto=0.6871 supcon=3.9790) | ep_acc=0.7373 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4795 (proto=0.6830 supcon=3.9826) | ep_acc=0.7372 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4867 (proto=0.6898 supcon=3.9846) | ep_acc=0.7318 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4936 (proto=0.6958 supcon=3.9890) | ep_acc=0.7319 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.2s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 35 Summary ──
+│  LR            : 2.14e-05
+│  Train losses  : L_proto=0.6958  L_supcon=3.9890  L_total=1.4936
+│  Episode acc   : 0.7319  (73.2%)
+│  Val Macro F1  : 0.6744 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.885  minor=0.479  major=0.577  dest=0.757
+│  Best so far   : 0.6744  |  Patience: 0/5
+│  Epoch time    : 306.6s  |  Total elapsed: 304.4 min
+│
+│  Confusion matrix (ep 35):
+│    [no-damage      ]  38159  5809  1703  1284
+│    [minor-damage   ]   663  3901   782   183
+│    [major-damage   ]   273   866  2949   398
+│    [destroyed      ]   221   187   305  4021
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 36/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4670 (proto=0.6743 supcon=3.9635) | ep_acc=0.7492 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.4795 (proto=0.6838 supcon=3.9790) | ep_acc=0.7444 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4958 (proto=0.6972 supcon=3.9930) | ep_acc=0.7354 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4932 (proto=0.6947 supcon=3.9928) | ep_acc=0.7382 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.4946 (proto=0.6959 supcon=3.9935) | ep_acc=0.7393 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.1s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 36 Summary ──
+│  LR            : 1.89e-05
+│  Train losses  : L_proto=0.6959  L_supcon=3.9935  L_total=1.4946
+│  Episode acc   : 0.7393  (73.9%)
+│  Val Macro F1  : 0.6676
+│  Per-class F1  : no-dmg=0.879  minor=0.468  major=0.565  dest=0.758
+│  Best so far   : 0.6744  |  Patience: 0/5
+│  Epoch time    : 307.7s  |  Total elapsed: 313.1 min
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 37/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4780 (proto=0.6828 supcon=3.9762) | ep_acc=0.7350 | 1.0 eps/s  ETA 249s
+│  Episode 120/300 | L_total=1.4749 (proto=0.6791 supcon=3.9791) | ep_acc=0.7367 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4847 (proto=0.6890 supcon=3.9787) | ep_acc=0.7328 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4700 (proto=0.6757 supcon=3.9716) | ep_acc=0.7388 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.4833 (proto=0.6873 supcon=3.9798) | ep_acc=0.7357 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.2s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 37 Summary ──
+│  LR            : 1.66e-05
+│  Train losses  : L_proto=0.6873  L_supcon=3.9798  L_total=1.4833
+│  Episode acc   : 0.7357  (73.6%)
+│  Val Macro F1  : 0.6707
+│  Per-class F1  : no-dmg=0.879  minor=0.468  major=0.582  dest=0.754
+│  Best so far   : 0.6744  |  Patience: 1/5
+│  Epoch time    : 307.6s  |  Total elapsed: 321.9 min
+│  No improvement. Patience counter: 2/5 (3 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 38/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4973 (proto=0.6982 supcon=3.9952) | ep_acc=0.7342 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.4888 (proto=0.6902 supcon=3.9927) | ep_acc=0.7358 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4928 (proto=0.6948 supcon=3.9899) | ep_acc=0.7336 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4894 (proto=0.6924 supcon=3.9849) | ep_acc=0.7325 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.4756 (proto=0.6803 supcon=3.9761) | ep_acc=0.7370 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.9s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 38 Summary ──
+│  LR            : 1.44e-05
+│  Train losses  : L_proto=0.6803  L_supcon=3.9761  L_total=1.4756
+│  Episode acc   : 0.7370  (73.7%)
+│  Val Macro F1  : 0.6679
+│  Per-class F1  : no-dmg=0.877  minor=0.468  major=0.575  dest=0.752
+│  Best so far   : 0.6744  |  Patience: 2/5
+│  Epoch time    : 307.9s  |  Total elapsed: 330.7 min
+│  No improvement. Patience counter: 3/5 (2 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 39/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4596 (proto=0.6643 supcon=3.9765) | ep_acc=0.7479 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.4474 (proto=0.6549 supcon=3.9626) | ep_acc=0.7498 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.4630 (proto=0.6690 supcon=3.9700) | ep_acc=0.7447 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4649 (proto=0.6714 supcon=3.9677) | ep_acc=0.7455 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4600 (proto=0.6669 supcon=3.9656) | ep_acc=0.7458 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.6s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 39 Summary ──
+│  LR            : 1.24e-05
+│  Train losses  : L_proto=0.6669  L_supcon=3.9656  L_total=1.4600
+│  Episode acc   : 0.7458  (74.6%)
+│  Val Macro F1  : 0.6696
+│  Per-class F1  : no-dmg=0.875  minor=0.464  major=0.576  dest=0.763
+│  Best so far   : 0.6744  |  Patience: 3/5
+│  Epoch time    : 306.6s  |  Total elapsed: 339.5 min
+│  No improvement. Patience counter: 4/5 (1 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 40/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4803 (proto=0.6854 supcon=3.9745) | ep_acc=0.7350 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.4641 (proto=0.6699 supcon=3.9707) | ep_acc=0.7423 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.4685 (proto=0.6746 supcon=3.9695) | ep_acc=0.7422 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4619 (proto=0.6675 supcon=3.9722) | ep_acc=0.7469 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4645 (proto=0.6702 supcon=3.9712) | ep_acc=0.7439 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.8s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 40 Summary ──
+│  LR            : 1.05e-05
+│  Train losses  : L_proto=0.6702  L_supcon=3.9712  L_total=1.4645
+│  Episode acc   : 0.7439  (74.4%)
+│  Val Macro F1  : 0.6760 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.885  minor=0.482  major=0.584  dest=0.754
+│  Best so far   : 0.6760  |  Patience: 4/5
+│  Epoch time    : 306.6s  |  Total elapsed: 348.3 min
+│
+│  Confusion matrix (ep 40):
+│    [no-damage      ]  38076  5842  1663  1374
+│    [minor-damage   ]   615  3948   801   165
+│    [major-damage   ]   242   861  2989   394
+│    [destroyed      ]   191   208   303  4032
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 41/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4593 (proto=0.6650 supcon=3.9711) | ep_acc=0.7517 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.4479 (proto=0.6543 supcon=3.9683) | ep_acc=0.7588 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.4564 (proto=0.6618 supcon=3.9730) | ep_acc=0.7563 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4601 (proto=0.6650 supcon=3.9757) | ep_acc=0.7554 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4534 (proto=0.6594 supcon=3.9701) | ep_acc=0.7569 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.8s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 41 Summary ──
+│  LR            : 8.71e-06
+│  Train losses  : L_proto=0.6594  L_supcon=3.9701  L_total=1.4534
+│  Episode acc   : 0.7569  (75.7%)
+│  Val Macro F1  : 0.6711
+│  Per-class F1  : no-dmg=0.875  minor=0.464  major=0.576  dest=0.770
+│  Best so far   : 0.6760  |  Patience: 0/5
+│  Epoch time    : 307.3s  |  Total elapsed: 357.0 min
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 42/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4916 (proto=0.6978 supcon=3.9686) | ep_acc=0.7417 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.4848 (proto=0.6919 supcon=3.9643) | ep_acc=0.7448 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4745 (proto=0.6820 supcon=3.9625) | ep_acc=0.7479 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4692 (proto=0.6766 supcon=3.9629) | ep_acc=0.7488 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.4646 (proto=0.6724 supcon=3.9611) | ep_acc=0.7498 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.2s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 42 Summary ──
+│  LR            : 7.12e-06
+│  Train losses  : L_proto=0.6724  L_supcon=3.9611  L_total=1.4646
+│  Episode acc   : 0.7498  (75.0%)
+│  Val Macro F1  : 0.6775 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.883  minor=0.480  major=0.585  dest=0.761
+│  Best so far   : 0.6775  |  Patience: 1/5
+│  Epoch time    : 307.5s  |  Total elapsed: 365.8 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 43/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4873 (proto=0.6943 supcon=3.9648) | ep_acc=0.7313 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.4586 (proto=0.6682 supcon=3.9519) | ep_acc=0.7435 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.4586 (proto=0.6678 supcon=3.9544) | ep_acc=0.7453 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4571 (proto=0.6654 supcon=3.9588) | ep_acc=0.7495 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4566 (proto=0.6649 supcon=3.9588) | ep_acc=0.7488 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.6s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 43 Summary ──
+│  LR            : 5.71e-06
+│  Train losses  : L_proto=0.6649  L_supcon=3.9588  L_total=1.4566
+│  Episode acc   : 0.7488  (74.9%)
+│  Val Macro F1  : 0.6759
+│  Per-class F1  : no-dmg=0.881  minor=0.470  major=0.592  dest=0.761
+│  Best so far   : 0.6775  |  Patience: 0/5
+│  Epoch time    : 306.8s  |  Total elapsed: 374.6 min
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 44/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4320 (proto=0.6435 supcon=3.9424) | ep_acc=0.7575 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.4286 (proto=0.6405 supcon=3.9406) | ep_acc=0.7600 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4400 (proto=0.6512 supcon=3.9443) | ep_acc=0.7572 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4459 (proto=0.6558 supcon=3.9507) | ep_acc=0.7543 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.4420 (proto=0.6520 supcon=3.9500) | ep_acc=0.7538 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.0s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 44 Summary ──
+│  LR            : 4.48e-06
+│  Train losses  : L_proto=0.6520  L_supcon=3.9500  L_total=1.4420
+│  Episode acc   : 0.7538  (75.4%)
+│  Val Macro F1  : 0.6814 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.889  minor=0.484  major=0.594  dest=0.758
+│  Best so far   : 0.6814  |  Patience: 1/5
+│  Epoch time    : 307.7s  |  Total elapsed: 383.4 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 45/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4514 (proto=0.6590 supcon=3.9621) | ep_acc=0.7550 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.4422 (proto=0.6500 supcon=3.9609) | ep_acc=0.7588 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.4443 (proto=0.6523 supcon=3.9603) | ep_acc=0.7550 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4508 (proto=0.6588 supcon=3.9596) | ep_acc=0.7524 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4454 (proto=0.6547 supcon=3.9539) | ep_acc=0.7546 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.5s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 45 Summary ──
+│  LR            : 3.42e-06
+│  Train losses  : L_proto=0.6547  L_supcon=3.9539  L_total=1.4454
+│  Episode acc   : 0.7546  (75.5%)
+│  Val Macro F1  : 0.6802
+│  Per-class F1  : no-dmg=0.887  minor=0.481  major=0.592  dest=0.761
+│  Best so far   : 0.6814  |  Patience: 0/5
+│  Epoch time    : 306.8s  |  Total elapsed: 392.2 min
+│
+│  Confusion matrix (ep 45):
+│    [no-damage      ]  38191  5883  1578  1303
+│    [minor-damage   ]   575  3946   843   165
+│    [major-damage   ]   226   848  3033   379
+│    [destroyed      ]   185   200   307  4042
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 46/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4522 (proto=0.6618 supcon=3.9521) | ep_acc=0.7504 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.4606 (proto=0.6675 supcon=3.9658) | ep_acc=0.7473 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4524 (proto=0.6601 supcon=3.9617) | ep_acc=0.7494 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4404 (proto=0.6497 supcon=3.9532) | ep_acc=0.7552 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.4386 (proto=0.6483 supcon=3.9516) | ep_acc=0.7567 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.6s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 46 Summary ──
+│  LR            : 2.56e-06
+│  Train losses  : L_proto=0.6483  L_supcon=3.9516  L_total=1.4386
+│  Episode acc   : 0.7567  (75.7%)
+│  Val Macro F1  : 0.6801
+│  Per-class F1  : no-dmg=0.886  minor=0.481  major=0.589  dest=0.763
+│  Best so far   : 0.6814  |  Patience: 1/5
+│  Epoch time    : 307.5s  |  Total elapsed: 401.0 min
+│  No improvement. Patience counter: 2/5 (3 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 47/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4384 (proto=0.6511 supcon=3.9362) | ep_acc=0.7467 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.4376 (proto=0.6492 supcon=3.9416) | ep_acc=0.7488 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4339 (proto=0.6455 supcon=3.9420) | ep_acc=0.7521 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4410 (proto=0.6519 supcon=3.9459) | ep_acc=0.7521 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4431 (proto=0.6534 supcon=3.9483) | ep_acc=0.7516 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.5s)
+│  Running prototype validation... done (116.7s)
+│
+│  ── Epoch 47 Summary ──
+│  LR            : 1.88e-06
+│  Train losses  : L_proto=0.6534  L_supcon=3.9483  L_total=1.4431
+│  Episode acc   : 0.7516  (75.2%)
+│  Val Macro F1  : 0.6798
+│  Per-class F1  : no-dmg=0.885  minor=0.481  major=0.591  dest=0.763
+│  Best so far   : 0.6814  |  Patience: 2/5
+│  Epoch time    : 307.1s  |  Total elapsed: 409.7 min
+│  No improvement. Patience counter: 3/5 (2 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 48/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4300 (proto=0.6407 supcon=3.9465) | ep_acc=0.7617 | 1.0 eps/s  ETA 248s
+│  Episode 120/300 | L_total=1.4334 (proto=0.6442 supcon=3.9459) | ep_acc=0.7629 | 1.0 eps/s  ETA 185s
+│  Episode 180/300 | L_total=1.4410 (proto=0.6504 supcon=3.9526) | ep_acc=0.7561 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4418 (proto=0.6518 supcon=3.9502) | ep_acc=0.7563 | 1.0 eps/s  ETA 62s
+│  Episode 300/300 | L_total=1.4417 (proto=0.6516 supcon=3.9502) | ep_acc=0.7555 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.0s)
+│  Running prototype validation... done (116.9s)
+│
+│  ── Epoch 48 Summary ──
+│  LR            : 1.39e-06
+│  Train losses  : L_proto=0.6516  L_supcon=3.9502  L_total=1.4417
+│  Episode acc   : 0.7555  (75.6%)
+│  Val Macro F1  : 0.6800
+│  Per-class F1  : no-dmg=0.886  minor=0.482  major=0.591  dest=0.762
+│  Best so far   : 0.6814  |  Patience: 3/5
+│  Epoch time    : 307.7s  |  Total elapsed: 418.5 min
+│  No improvement. Patience counter: 4/5 (1 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 49/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4540 (proto=0.6645 supcon=3.9474) | ep_acc=0.7479 | 1.0 eps/s  ETA 247s
+│  Episode 120/300 | L_total=1.4290 (proto=0.6420 supcon=3.9346) | ep_acc=0.7575 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.4293 (proto=0.6416 supcon=3.9389) | ep_acc=0.7581 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4356 (proto=0.6473 supcon=3.9412) | ep_acc=0.7572 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4390 (proto=0.6505 supcon=3.9426) | ep_acc=0.7562 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (102.5s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 49 Summary ──
+│  LR            : 1.10e-06
+│  Train losses  : L_proto=0.6505  L_supcon=3.9426  L_total=1.4390
+│  Episode acc   : 0.7562  (75.6%)
+│  Val Macro F1  : 0.6814 ★ NEW BEST
+│  Per-class F1  : no-dmg=0.886  minor=0.480  major=0.593  dest=0.767
+│  Best so far   : 0.6814  |  Patience: 4/5
+│  Epoch time    : 306.6s  |  Total elapsed: 427.3 min
+│  ✅ Checkpoint saved → ./models/p3_baseline_best_20260311_225503.pth
+└─────────────────────────────────────────────────────────────────────
+
+┌─ Epoch 50/50 ── 300 episodes ──────────────────────────────────────
+│  Episode  60/300 | L_total=1.4290 (proto=0.6444 supcon=3.9227) | ep_acc=0.7571 | 1.0 eps/s  ETA 246s
+│  Episode 120/300 | L_total=1.4445 (proto=0.6571 supcon=3.9369) | ep_acc=0.7527 | 1.0 eps/s  ETA 184s
+│  Episode 180/300 | L_total=1.4532 (proto=0.6652 supcon=3.9400) | ep_acc=0.7507 | 1.0 eps/s  ETA 123s
+│  Episode 240/300 | L_total=1.4512 (proto=0.6624 supcon=3.9441) | ep_acc=0.7495 | 1.0 eps/s  ETA 61s
+│  Episode 300/300 | L_total=1.4472 (proto=0.6584 supcon=3.9441) | ep_acc=0.7519 | 1.0 eps/s  ETA 0s
+│
+│  Building prototypes from training set... done (103.0s)
+│  Running prototype validation... done (116.8s)
+│
+│  ── Epoch 50 Summary ──
+│  LR            : 1.00e-06
+│  Train losses  : L_proto=0.6584  L_supcon=3.9441  L_total=1.4472
+│  Episode acc   : 0.7519  (75.2%)
+│  Val Macro F1  : 0.6796
+│  Per-class F1  : no-dmg=0.884  minor=0.478  major=0.591  dest=0.764
+│  Best so far   : 0.6814  |  Patience: 0/5
+│  Epoch time    : 306.6s  |  Total elapsed: 436.1 min
+│
+│  Confusion matrix (ep 50):
+│    [no-damage      ]  37987  6091  1613  1264
+│    [minor-damage   ]   556  3987   819   167
+│    [major-damage   ]   211   862  3023   390
+│    [destroyed      ]   196   202   281  4055
+│  No improvement. Patience counter: 1/5 (4 remaining before stop)
+└─────────────────────────────────────────────────────────────────────
+
+
+========================================================================
+  TRAINING COMPLETE
+========================================================================
+  Best val Macro F1 : 0.6814
+  Best checkpoint   : ./models/p3_baseline_best_20260311_225503.pth
+  Total training time: 439.7 min
+========================================================================
+✅ Loaded checkpoint: ./models/p3_baseline_best_20260311_225503.pth
+   Checkpoint epoch: 49  |  checkpoint val F1: 0.6814
+
+--- Building prototypes from full training set ---
+   Prototype tensor: (4, 256)   (4 classes × 256 dims)
+
+--- Evaluating on VALIDATION set ---
+
+=== Baseline FSL Validation Results ===
+Macro F1    : 0.6814
+Per-class   : ['0.8863', '0.4799', '0.5925', '0.7670']
+
+              precision    recall  f1-score   support
+
+   no-damage     0.9745    0.8128    0.8863     46955
+minor-damage     0.3601    0.7191    0.4799      5529
+major-damage     0.5297    0.6723    0.5925      4486
+   destroyed     0.6962    0.8538    0.7670      4734
+
+    accuracy                         0.7973     61704
+   macro avg     0.6401    0.7645    0.6814     61704
+weighted avg     0.8657    0.7973    0.8194     61704
+
+✅ Saved: ./reports/p3_baseline_val_cm.png
+
+--- t-SNE embedding visualisation (validation embeddings) ---
+Fitting t-SNE on validation embeddings...
+Fitting t-SNE on prototypes...
+✅ Saved: ./reports/p3_baseline_val_tsne.png
+✅ Saved: ./reports/p3_baseline_val_report.txt
+--- Evaluating on TEST set ---
+
+=== Baseline FSL TEST Results ===
+Macro F1    : 0.6808
+Weighted F1 : 0.8185
+Per-class   : ['0.8853', '0.4759', '0.5977', '0.7644']
+
+              precision    recall  f1-score   support
+
+   no-damage     0.9747    0.8110    0.8853     46956
+minor-damage     0.3567    0.7150    0.4759      5529
+major-damage     0.5358    0.6758    0.5977      4485
+   destroyed     0.6890    0.8583    0.7644      4734
+
+    accuracy                         0.7962     61704
+   macro avg     0.6390    0.7650    0.6808     61704
+weighted avg     0.8655    0.7962    0.8185     61704
+
+✅ Saved: ./reports/p3_baseline_test_cm.png
+
+--- Embedding space quality ---
+  no-damage      : intra-class dist=1.468 | mean dist to prototype=1.038
+  minor-damage   : intra-class dist=1.611 | mean dist to prototype=1.141
+  major-damage   : intra-class dist=1.585 | mean dist to prototype=1.123
+  destroyed      : intra-class dist=1.229 | mean dist to prototype=0.860
+
+✅ Saved: ./reports/p3_baseline_test_report.txt

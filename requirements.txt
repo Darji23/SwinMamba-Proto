@@ -1,0 +1,12 @@
+# Python 3.11, CUDA 12.6 (as used for the reported runs, 1x H100)
+torch==2.6.0
+torchvision
+timm==1.0.3
+mamba-ssm==2.3.1      # or clone state-spaces/mamba v2.3.1 into ./mamba-main (see README)
+numpy
+pandas
+scikit-learn
+matplotlib
+Pillow
+opencv-python         # data preparation only
+tqdm
